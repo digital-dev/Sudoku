@@ -51,6 +51,73 @@ describe('enterDigit', () => {
   });
 });
 
+describe('note cleanup on placement', () => {
+  // Deterministic fixture, independent of the random puzzle newGame() produces:
+  // an all-empty, all-editable 9x9 board with hand-placed notes at cells that
+  // are guaranteed row/column/box peers of (0,0).
+  function setupNotesFixture() {
+    const emptyGrid = () => Array.from({ length: 9 }, () => Array(9).fill(0));
+    const notes = Array.from({ length: 9 }, () =>
+      Array.from({ length: 9 }, () => new Set<number>()),
+    );
+    notes[0][0].add(5); // target cell
+    notes[0][3].add(5); // row peer
+    notes[0][3].add(7); // unrelated digit, should survive
+    notes[4][0].add(5); // column peer
+    notes[1][1].add(5); // box peer
+    notes[8][8].add(5); // not a peer of (0,0) at all — should survive
+
+    useGameStore.setState({
+      givens: emptyGrid(),
+      solution: emptyGrid(),
+      grid: emptyGrid(),
+      notes,
+      selected: null,
+      history: [],
+      future: [],
+    });
+  }
+
+  it('removes a filled digit from peer notes in the same row, column, and box', () => {
+    setupNotesFixture();
+    useGameStore.getState().selectCell(0, 0);
+    useGameStore.getState().enterDigit(5);
+
+    const { notes } = useGameStore.getState();
+    expect(notes[0][0].size).toBe(0);
+    expect(notes[0][3].has(5)).toBe(false);
+    expect(notes[4][0].has(5)).toBe(false);
+    expect(notes[1][1].has(5)).toBe(false);
+  });
+
+  it('does not touch peer notes for other digits or non-peer cells', () => {
+    setupNotesFixture();
+    useGameStore.getState().selectCell(0, 0);
+    useGameStore.getState().enterDigit(5);
+
+    const { notes } = useGameStore.getState();
+    expect(notes[0][3].has(7)).toBe(true);
+    expect(notes[8][8].has(5)).toBe(true);
+  });
+
+  it('clears peer notes when a hint fills a cell', () => {
+    setupNotesFixture();
+    useGameStore.setState((state) => {
+      const solution = state.solution.map((row) => [...row]);
+      solution[0][0] = 5;
+      return { solution };
+    });
+    useGameStore.getState().selectCell(0, 0);
+    useGameStore.getState().hint();
+
+    const { notes } = useGameStore.getState();
+    expect(notes[0][0].size).toBe(0);
+    expect(notes[0][3].has(5)).toBe(false);
+    expect(notes[4][0].has(5)).toBe(false);
+    expect(notes[1][1].has(5)).toBe(false);
+  });
+});
+
 describe('fillNotes', () => {
   it('fills every empty cell with its valid candidate digits', () => {
     const { grid, solution } = useGameStore.getState();

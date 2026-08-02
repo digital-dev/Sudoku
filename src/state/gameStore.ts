@@ -65,6 +65,23 @@ function cloneNotes(notes: Set<number>[][]): Set<number>[][] {
   return notes.map((row) => row.map((cell) => new Set(cell)));
 }
 
+/** Removes `digit` from the pencil marks of every peer (same row, column, or
+ * 3x3 box) of (row, col), since it's no longer a legal candidate there.
+ * Mutates `notes` in place — callers must pass an already-cloned grid. */
+function clearNoteFromPeers(notes: Set<number>[][], row: number, col: number, digit: number): void {
+  const boxRow = Math.floor(row / 3) * 3;
+  const boxCol = Math.floor(col / 3) * 3;
+  for (let i = 0; i < 9; i++) {
+    notes[row][i].delete(digit);
+    notes[i][col].delete(digit);
+  }
+  for (let dr = 0; dr < 3; dr++) {
+    for (let dc = 0; dc < 3; dc++) {
+      notes[boxRow + dr][boxCol + dc].delete(digit);
+    }
+  }
+}
+
 export const useGameStore = create<GameState>((set, get) => ({
   givens: emptyGrid(),
   solution: emptyGrid(),
@@ -132,6 +149,7 @@ export const useGameStore = create<GameState>((set, get) => ({
       newGrid[row][col] = digit as CellValue;
       const newNotes = cloneNotes(notes);
       newNotes[row][col] = new Set();
+      clearNoteFromPeers(newNotes, row, col, digit);
       set({ grid: newGrid, notes: newNotes, history: [...history, snapshot], future: [] });
     }
   },
@@ -201,9 +219,11 @@ export const useGameStore = create<GameState>((set, get) => ({
     if (givens[row][col] !== 0) return;
     const snapshot: HistoryEntry = { grid: cloneGrid(grid), notes: cloneNotes(notes) };
     const newGrid = cloneGrid(grid);
-    newGrid[row][col] = solution[row][col];
+    const digit = solution[row][col];
+    newGrid[row][col] = digit;
     const newNotes = cloneNotes(notes);
     newNotes[row][col] = new Set();
+    clearNoteFromPeers(newNotes, row, col, digit);
     set({ grid: newGrid, notes: newNotes, history: [...history, snapshot], future: [] });
   },
 
