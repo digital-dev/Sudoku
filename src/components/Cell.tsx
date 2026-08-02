@@ -43,9 +43,13 @@ export function Cell({ row, col }: CellProps) {
       {value !== 0 ? (
         value
       ) : notes.size > 0 ? (
-        <span className="cell__notes">
-          {[...notes].sort((a, b) => a - b).join(' ')}
-        </span>
+        <div className="cell__notes">
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((digit) => (
+            <span key={digit} className="cell__note">
+              {notes.has(digit) ? digit : ''}
+            </span>
+          ))}
+        </div>
       ) : null}
     </button>
   );
