@@ -10,6 +10,7 @@ export function Toolbar({ onNewGame }: ToolbarProps) {
   const hint = useGameStore((s) => s.hint);
   const notesMode = useGameStore((s) => s.notesMode);
   const toggleNotesMode = useGameStore((s) => s.toggleNotesMode);
+  const fillNotes = useGameStore((s) => s.fillNotes);
   const paused = useGameStore((s) => s.paused);
   const togglePause = useGameStore((s) => s.togglePause);
 
@@ -30,6 +31,9 @@ export function Toolbar({ onNewGame }: ToolbarProps) {
       </button>
       <button type="button" onClick={() => hint()}>
         Hint
+      </button>
+      <button type="button" data-testid="fill-notes" onClick={() => fillNotes()}>
+        Fill Notes
       </button>
       <button type="button" onClick={() => togglePause()}>
         {paused ? 'Resume' : 'Pause'}

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import App from './App';
 import { useGameStore } from './state/gameStore';
 import type { SavedGame } from '../electron/store';
@@ -106,5 +106,78 @@ describe('App', () => {
 
     expect(api.clearGame).toHaveBeenCalled();
     expect(api.saveGame).not.toHaveBeenCalled();
+  });
+
+  describe('keyboard shortcuts', () => {
+    async function renderReadyGame() {
+      installSudokuAPI(null);
+      render(<App />);
+      await waitFor(() => {
+        expect(screen.getByTestId('difficulty-modal')).toBeInTheDocument();
+      });
+      fireEvent.click(screen.getByText('Easy'));
+      await waitFor(() => {
+        expect(screen.getAllByTestId(/^cell-/)).toHaveLength(81);
+      });
+    }
+
+    it('undoes and redoes with U and R', async () => {
+      await renderReadyGame();
+      const { givens } = useGameStore.getState();
+      let emptyPos: [number, number] | null = null;
+      for (let r = 0; r < 9 && !emptyPos; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (givens[r][c] === 0) {
+            emptyPos = [r, c];
+            break;
+          }
+        }
+      }
+      const [r, c] = emptyPos!;
+      useGameStore.getState().selectCell(r, c);
+      useGameStore.getState().enterDigit(5);
+      expect(useGameStore.getState().grid[r][c]).toBe(5);
+
+      fireEvent.keyDown(window, { key: 'u' });
+      expect(useGameStore.getState().grid[r][c]).toBe(0);
+
+      fireEvent.keyDown(window, { key: 'r' });
+      expect(useGameStore.getState().grid[r][c]).toBe(5);
+    });
+
+    it('fills a hint with H', async () => {
+      await renderReadyGame();
+      const { givens, solution } = useGameStore.getState();
+      let emptyPos: [number, number] | null = null;
+      for (let r = 0; r < 9 && !emptyPos; r++) {
+        for (let c = 0; c < 9; c++) {
+          if (givens[r][c] === 0) {
+            emptyPos = [r, c];
+            break;
+          }
+        }
+      }
+      const [r, c] = emptyPos!;
+      useGameStore.getState().selectCell(r, c);
+
+      fireEvent.keyDown(window, { key: 'h' });
+      expect(useGameStore.getState().grid[r][c]).toBe(solution[r][c]);
+    });
+
+    it('toggles pause with P', async () => {
+      await renderReadyGame();
+      expect(useGameStore.getState().paused).toBe(false);
+      fireEvent.keyDown(window, { key: 'p' });
+      expect(useGameStore.getState().paused).toBe(true);
+      fireEvent.keyDown(window, { key: 'P' });
+      expect(useGameStore.getState().paused).toBe(false);
+    });
+
+    it('toggles notes mode with N', async () => {
+      await renderReadyGame();
+      expect(useGameStore.getState().notesMode).toBe(false);
+      fireEvent.keyDown(window, { key: 'n' });
+      expect(useGameStore.getState().notesMode).toBe(true);
+    });
   });
 });

@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { useGameStore } from './gameStore';
+import { isValidPlacement } from '../engine/solver';
 
 beforeEach(() => {
   useGameStore.getState().newGame('easy');
@@ -47,6 +48,52 @@ describe('enterDigit', () => {
     const [r, c] = emptyPos;
     expect(useGameStore.getState().grid[r][c]).toBe(0);
     expect(useGameStore.getState().notes[r][c].has(3)).toBe(true);
+  });
+});
+
+describe('fillNotes', () => {
+  it('fills every empty cell with its valid candidate digits', () => {
+    const { grid, solution } = useGameStore.getState();
+    useGameStore.getState().fillNotes();
+    const { notes } = useGameStore.getState();
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        if (grid[r][c] !== 0) {
+          expect(notes[r][c].size).toBe(0);
+        } else {
+          expect(notes[r][c].has(solution[r][c])).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('overwrites any existing manual notes with the real candidate set', () => {
+    const { givens, grid } = useGameStore.getState();
+    const emptyPos = findEmptyCell(givens);
+    const [r, c] = emptyPos;
+    const invalidDigit = [1, 2, 3, 4, 5, 6, 7, 8, 9].find(
+      (digit) => !isValidPlacement(grid, r, c, digit),
+    );
+    if (invalidDigit === undefined) return; // every digit happens to be a candidate here; nothing to prove
+
+    useGameStore.getState().selectCell(r, c);
+    useGameStore.getState().toggleNotesMode();
+    useGameStore.getState().enterDigit(invalidDigit);
+    expect(useGameStore.getState().notes[r][c].has(invalidDigit)).toBe(true);
+
+    useGameStore.getState().fillNotes();
+    expect(useGameStore.getState().notes[r][c].has(invalidDigit)).toBe(false);
+  });
+
+  it('is undoable', () => {
+    useGameStore.getState().fillNotes();
+    const { notes: afterFill } = useGameStore.getState();
+    const filledCount = afterFill.flat().filter((cell) => cell.size > 0).length;
+    expect(filledCount).toBeGreaterThan(0);
+
+    useGameStore.getState().undo();
+    const { notes: afterUndo } = useGameStore.getState();
+    expect(afterUndo.flat().every((cell) => cell.size === 0)).toBe(true);
   });
 });
 

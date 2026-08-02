@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { Grid, Difficulty, CellValue } from '../engine/types';
 import { generatePuzzle } from '../engine/generator';
+import { isValidPlacement } from '../engine/solver';
 import { findConflicts, isSolved } from '../engine/validate';
 
 export interface HistoryEntry {
@@ -36,6 +37,7 @@ export interface GameState {
   enterDigit: (digit: number) => void;
   eraseSelected: () => void;
   toggleNotesMode: () => void;
+  fillNotes: () => void;
   undo: () => void;
   redo: () => void;
   hint: () => void;
@@ -148,6 +150,23 @@ export const useGameStore = create<GameState>((set, get) => ({
   },
 
   toggleNotesMode: () => set((state) => ({ notesMode: !state.notesMode })),
+
+  fillNotes: () => {
+    const { grid, notes, history } = get();
+    const snapshot: HistoryEntry = { grid: cloneGrid(grid), notes: cloneNotes(notes) };
+    const newNotes = cloneNotes(notes);
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        if (grid[r][c] !== 0) continue;
+        const candidates = new Set<number>();
+        for (let digit = 1; digit <= 9; digit++) {
+          if (isValidPlacement(grid, r, c, digit)) candidates.add(digit);
+        }
+        newNotes[r][c] = candidates;
+      }
+    }
+    set({ notes: newNotes, history: [...history, snapshot], future: [] });
+  },
 
   undo: () => {
     const { history, grid, notes, future } = get();

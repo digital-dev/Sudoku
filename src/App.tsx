@@ -53,6 +53,10 @@ export default function App() {
   const enterDigit = useGameStore((s) => s.enterDigit);
   const eraseSelected = useGameStore((s) => s.eraseSelected);
   const toggleNotesMode = useGameStore((s) => s.toggleNotesMode);
+  const undo = useGameStore((s) => s.undo);
+  const redo = useGameStore((s) => s.redo);
+  const hint = useGameStore((s) => s.hint);
+  const togglePause = useGameStore((s) => s.togglePause);
   const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
@@ -114,6 +118,27 @@ export default function App() {
     if (launchState !== 'ready') return;
 
     function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'u' || event.key === 'U') {
+        undo();
+        return;
+      }
+      if (event.key === 'r' || event.key === 'R') {
+        redo();
+        return;
+      }
+      if (event.key === 'n' || event.key === 'N') {
+        toggleNotesMode();
+        return;
+      }
+      if (event.key === 'h' || event.key === 'H') {
+        hint();
+        return;
+      }
+      if (event.key === 'p' || event.key === 'P') {
+        togglePause();
+        return;
+      }
+
       if (!selected) return;
       const [row, col] = selected;
 
@@ -125,10 +150,6 @@ export default function App() {
         eraseSelected();
         return;
       }
-      if (event.key === 'n' || event.key === 'N') {
-        toggleNotesMode();
-        return;
-      }
       if (event.key === 'ArrowUp') selectCell(Math.max(0, row - 1), col);
       if (event.key === 'ArrowDown') selectCell(Math.min(8, row + 1), col);
       if (event.key === 'ArrowLeft') selectCell(row, Math.max(0, col - 1));
@@ -137,7 +158,18 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [launchState, selected, selectCell, enterDigit, eraseSelected, toggleNotesMode]);
+  }, [
+    launchState,
+    selected,
+    selectCell,
+    enterDigit,
+    eraseSelected,
+    toggleNotesMode,
+    undo,
+    redo,
+    hint,
+    togglePause,
+  ]);
 
   function handleNewGame(chosenDifficulty: Difficulty) {
     newGame(chosenDifficulty);
