@@ -1,11 +1,8 @@
 {
-  "name": "sudoku-implementation",
-  "version": "1.0.0",
-  "description": "",
+  "name": "sudoku-electron",
+  "version": "0.1.0",
+  "description": "Cross-platform Electron sudoku game",
   "main": "dist-electron/main.js",
-  "directories": {
-    "doc": "docs"
-  },
   "scripts": {
     "dev:vite": "vite",
     "dev:electron": "tsc -p tsconfig.node.json && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .",
@@ -19,7 +16,7 @@
     "lint": "eslint . --ext .ts,.tsx"
   },
   "keywords": [],
-  "author": "",
+  "author": "Your Name",
   "license": "ISC",
   "dependencies": {
     "electron-store": "^11.0.2",
