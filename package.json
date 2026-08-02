@@ -9,7 +9,7 @@
   "scripts": {
     "dev:vite": "vite",
     "dev:electron": "tsc -p tsconfig.node.json && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .",
-    "dev": "concurrently -k \"npm:dev:vite\" \"wait-on tcp:5173 && npm:dev:electron\"",
+    "dev": "concurrently -k \"npm:dev:vite\" \"wait-on tcp:5173 && npm run dev:electron\"",
     "build:renderer": "vite build",
     "build:electron": "tsc -p tsconfig.node.json",
     "build": "npm run build:renderer && npm run build:electron",
@@ -28,11 +28,14 @@
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@testing-library/jest-dom": "^7.0.0",
     "@testing-library/react": "^16.3.2",
     "@types/node": "^26.1.2",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
+    "@typescript-eslint/eslint-plugin": "^8.65.0",
+    "@typescript-eslint/parser": "^8.65.0",
     "@vitejs/plugin-react": "^6.0.5",
     "@vitest/ui": "^4.1.10",
     "concurrently": "^10.0.4",
@@ -43,7 +46,7 @@
     "eslint-config-prettier": "^10.1.8",
     "jsdom": "^30.0.1",
     "prettier": "^3.9.6",
-    "typescript": "^7.0.2",
+    "typescript": "^6.0.3",
     "vite": "^8.2.0",
     "vitest": "^4.1.10",
     "wait-on": "^9.1.0"
