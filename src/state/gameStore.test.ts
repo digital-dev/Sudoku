@@ -214,6 +214,42 @@ describe('conflicts and isWon', () => {
   });
 });
 
+describe('incorrectCells', () => {
+  it('flags a wrong digit even when it creates no row/column/box duplicate', () => {
+    const { givens, solution } = useGameStore.getState();
+    const emptyPos = findEmptyCell(givens);
+    const [r, c] = emptyPos;
+    const correctDigit = solution[r][c];
+    const wrongDigit = ((correctDigit % 9) + 1) as number;
+
+    useGameStore.getState().selectCell(r, c);
+    useGameStore.getState().enterDigit(wrongDigit);
+
+    // This wrong digit may or may not create a literal duplicate depending on
+    // the random puzzle, but it must always be reported as incorrect.
+    expect(useGameStore.getState().incorrectCells().has(`${r},${c}`)).toBe(true);
+  });
+
+  it('does not flag a correctly placed digit', () => {
+    const { givens, solution } = useGameStore.getState();
+    const emptyPos = findEmptyCell(givens);
+    const [r, c] = emptyPos;
+
+    useGameStore.getState().selectCell(r, c);
+    useGameStore.getState().enterDigit(solution[r][c]);
+
+    expect(useGameStore.getState().incorrectCells().has(`${r},${c}`)).toBe(false);
+  });
+
+  it('does not flag empty cells or given cells', () => {
+    const { givens } = useGameStore.getState();
+    const givenPos = findGivenCell(givens);
+    const incorrect = useGameStore.getState().incorrectCells();
+    expect(incorrect.has(`${givenPos[0]},${givenPos[1]}`)).toBe(false);
+    expect(incorrect.size).toBe(0);
+  });
+});
+
 function findEmptyCell(grid: number[][]): [number, number] {
   for (let r = 0; r < 9; r++) {
     for (let c = 0; c < 9; c++) {

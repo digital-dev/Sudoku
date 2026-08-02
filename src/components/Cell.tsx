@@ -19,6 +19,7 @@ export function Cell({ row, col }: CellProps) {
     return s.grid[selRow][selCol] === value;
   });
   const hasConflict = useGameStore((s) => s.conflicts().has(`${row},${col}`));
+  const isIncorrect = useGameStore((s) => s.incorrectCells().has(`${row},${col}`));
   const selectCell = useGameStore((s) => s.selectCell);
 
   const classes = [
@@ -26,7 +27,7 @@ export function Cell({ row, col }: CellProps) {
     isGiven ? 'cell--given' : 'cell--user',
     isSelected ? 'cell--selected' : '',
     isSameValue ? 'cell--same-value' : '',
-    hasConflict ? 'cell--conflict' : '',
+    hasConflict || isIncorrect ? 'cell--conflict' : '',
     col % 3 === 2 && col !== 8 ? 'cell--box-border-right' : '',
     row % 3 === 2 && row !== 8 ? 'cell--box-border-bottom' : '',
   ]
