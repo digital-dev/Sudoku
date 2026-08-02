@@ -3,6 +3,10 @@ import type { Grid, CellValue } from './types';
 export function findConflicts(grid: Grid): Set<string> {
   const conflicts = new Set<string>();
 
+  if (grid.length !== 9 || grid.some((row) => row.length !== 9)) {
+    return conflicts;
+  }
+
   for (let r = 0; r < 9; r++) {
     const seen = new Map<CellValue, number[]>();
     for (let c = 0; c < 9; c++) {
@@ -49,7 +53,7 @@ export function findConflicts(grid: Grid): Set<string> {
 }
 
 export function isComplete(grid: Grid): boolean {
-  return grid.every((row) => row.every((v) => v !== 0));
+  return grid.length === 9 && grid.every((row) => row.length === 9 && row.every((v) => v !== 0));
 }
 
 export function isSolved(grid: Grid): boolean {

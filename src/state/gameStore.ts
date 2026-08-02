@@ -51,6 +51,10 @@ function emptyNotes(): Set<number>[][] {
   );
 }
 
+function emptyGrid(): Grid {
+  return Array.from({ length: 9 }, () => Array(9).fill(0)) as Grid;
+}
+
 function cloneGrid(grid: Grid): Grid {
   return grid.map((row) => [...row]) as Grid;
 }
@@ -60,9 +64,9 @@ function cloneNotes(notes: Set<number>[][]): Set<number>[][] {
 }
 
 export const useGameStore = create<GameState>((set, get) => ({
-  givens: [],
-  solution: [],
-  grid: [],
+  givens: emptyGrid(),
+  solution: emptyGrid(),
+  grid: emptyGrid(),
   notes: emptyNotes(),
   difficulty: 'easy',
   selected: null,

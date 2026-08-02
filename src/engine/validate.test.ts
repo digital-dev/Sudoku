@@ -47,6 +47,18 @@ describe('isComplete', () => {
   it('is false when any cell is 0', () => {
     expect(isComplete(emptyGrid())).toBe(false);
   });
+
+  it('does not throw and returns false for a malformed/empty grid', () => {
+    expect(() => isComplete([] as unknown as Grid)).not.toThrow();
+    expect(isComplete([] as unknown as Grid)).toBe(false);
+  });
+});
+
+describe('findConflicts with malformed grid', () => {
+  it('does not throw and returns an empty set for an empty grid', () => {
+    expect(() => findConflicts([] as unknown as Grid)).not.toThrow();
+    expect(findConflicts([] as unknown as Grid).size).toBe(0);
+  });
 });
 
 describe('isSolved', () => {
