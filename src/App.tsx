@@ -5,6 +5,7 @@ import { Toolbar } from './components/Toolbar';
 import { Timer } from './components/Timer';
 import { WinOverlay } from './components/WinOverlay';
 import { DifficultyModal } from './components/DifficultyModal';
+import { ThemeToggle } from './components/ThemeToggle';
 import { useGameStore } from './state/gameStore';
 import type { Difficulty } from './engine/types';
 import type { SavedGameShape } from './state/gameStore';
@@ -23,6 +24,15 @@ export default function App() {
   const newGame = useGameStore((s) => s.newGame);
   const loadGame = useGameStore((s) => s.loadGame);
   const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+
+  useEffect(() => {
+    window.sudokuAPI.loadSettings().then((settings) => setTheme(settings.theme));
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
 
   useEffect(() => {
     window.sudokuAPI.loadGame().then((saved) => {
@@ -67,6 +77,12 @@ export default function App() {
     setLaunchState('ready');
   }
 
+  function handleToggleTheme() {
+    const next = theme === 'light' ? 'dark' : 'light';
+    setTheme(next);
+    window.sudokuAPI.saveSettings({ theme: next });
+  }
+
   if (launchState === 'loading') {
     return <div className="app-loading">Loading…</div>;
   }
@@ -78,6 +94,7 @@ export default function App() {
   return (
     <div className="app">
       <Timer />
+      <ThemeToggle theme={theme} onToggle={handleToggleTheme} />
       <Board />
       <NumberPad />
       <Toolbar onNewGame={() => setLaunchState('need-difficulty')} />
