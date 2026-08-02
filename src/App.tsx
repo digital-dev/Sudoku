@@ -1,3 +1,87 @@
+import { useEffect, useRef, useState } from 'react';
+import { Board } from './components/Board';
+import { NumberPad } from './components/NumberPad';
+import { Toolbar } from './components/Toolbar';
+import { Timer } from './components/Timer';
+import { WinOverlay } from './components/WinOverlay';
+import { DifficultyModal } from './components/DifficultyModal';
+import { useGameStore } from './state/gameStore';
+import type { Difficulty } from './engine/types';
+import type { SavedGameShape } from './state/gameStore';
+
+type LaunchState = 'loading' | 'need-difficulty' | 'ready';
+
 export default function App() {
-  return <div>Sudoku</div>;
+  const [launchState, setLaunchState] = useState<LaunchState>('loading');
+  const grid = useGameStore((s) => s.grid);
+  const notes = useGameStore((s) => s.notes);
+  const difficulty = useGameStore((s) => s.difficulty);
+  const elapsedSeconds = useGameStore((s) => s.elapsedSeconds);
+  const givens = useGameStore((s) => s.givens);
+  const solution = useGameStore((s) => s.solution);
+  const isWon = useGameStore((s) => s.isWon());
+  const newGame = useGameStore((s) => s.newGame);
+  const loadGame = useGameStore((s) => s.loadGame);
+  const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    window.sudokuAPI.loadGame().then((saved) => {
+      if (saved) {
+        // electron-store persists plain number arrays; the values are always
+        // valid CellValue digits (0-9) written by saveGame below, so this
+        // narrowing cast is safe.
+        loadGame(saved as unknown as SavedGameShape);
+        setLaunchState('ready');
+      } else {
+        setLaunchState('need-difficulty');
+      }
+    });
+  }, [loadGame]);
+
+  useEffect(() => {
+    if (launchState !== 'ready') return;
+    if (saveTimeout.current) clearTimeout(saveTimeout.current);
+    saveTimeout.current = setTimeout(() => {
+      window.sudokuAPI.saveGame({
+        givens,
+        solution,
+        grid,
+        notes: notes.map((row) => row.map((cell) => [...cell])),
+        difficulty,
+        elapsedSeconds,
+      });
+    }, 500);
+    return () => {
+      if (saveTimeout.current) clearTimeout(saveTimeout.current);
+    };
+  }, [launchState, grid, notes, difficulty, elapsedSeconds, givens, solution]);
+
+  useEffect(() => {
+    if (isWon && launchState === 'ready') {
+      window.sudokuAPI.clearGame();
+    }
+  }, [isWon, launchState]);
+
+  function handleNewGame(chosenDifficulty: Difficulty) {
+    newGame(chosenDifficulty);
+    setLaunchState('ready');
+  }
+
+  if (launchState === 'loading') {
+    return <div className="app-loading">Loading…</div>;
+  }
+
+  if (launchState === 'need-difficulty') {
+    return <DifficultyModal onSelect={handleNewGame} />;
+  }
+
+  return (
+    <div className="app">
+      <Timer />
+      <Board />
+      <NumberPad />
+      <Toolbar onNewGame={() => setLaunchState('need-difficulty')} />
+      <WinOverlay onNewGame={() => setLaunchState('need-difficulty')} />
+    </div>
+  );
 }
