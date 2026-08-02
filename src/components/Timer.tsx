@@ -12,13 +12,14 @@ function formatTime(totalSeconds: number): string {
 export function Timer() {
   const elapsedSeconds = useGameStore((s) => s.elapsedSeconds);
   const paused = useGameStore((s) => s.paused);
+  const isWon = useGameStore((s) => s.isWon());
   const tick = useGameStore((s) => s.tick);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || isWon) return;
     const interval = setInterval(() => tick(), 1000);
     return () => clearInterval(interval);
-  }, [paused, tick]);
+  }, [paused, isWon, tick]);
 
   return <div className="timer">{formatTime(elapsedSeconds)}</div>;
 }

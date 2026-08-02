@@ -12,12 +12,37 @@ import type { SavedGameShape } from './state/gameStore';
 
 type LaunchState = 'loading' | 'need-difficulty' | 'ready';
 
+function isGrid9x9(value: unknown): value is number[][] {
+  return (
+    Array.isArray(value) &&
+    value.length === 9 &&
+    value.every((row) => Array.isArray(row) && row.length === 9)
+  );
+}
+
+function isValidSavedGame(saved: unknown): saved is SavedGameShape {
+  if (!saved || typeof saved !== 'object') return false;
+  const candidate = saved as Record<string, unknown>;
+  if (!isGrid9x9(candidate.grid)) return false;
+  if (!isGrid9x9(candidate.givens)) return false;
+  if (!isGrid9x9(candidate.solution)) return false;
+  if (
+    !Array.isArray(candidate.notes) ||
+    candidate.notes.length !== 9 ||
+    !candidate.notes.every(
+      (row) => Array.isArray(row) && row.length === 9 && row.every((cell) => Array.isArray(cell)),
+    )
+  ) {
+    return false;
+  }
+  return true;
+}
+
 export default function App() {
   const [launchState, setLaunchState] = useState<LaunchState>('loading');
   const grid = useGameStore((s) => s.grid);
   const notes = useGameStore((s) => s.notes);
   const difficulty = useGameStore((s) => s.difficulty);
-  const elapsedSeconds = useGameStore((s) => s.elapsedSeconds);
   const givens = useGameStore((s) => s.givens);
   const solution = useGameStore((s) => s.solution);
   const isWon = useGameStore((s) => s.isWon());
@@ -40,21 +65,29 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    window.sudokuAPI.loadGame().then((saved) => {
-      if (saved) {
-        // electron-store persists plain number arrays; the values are always
-        // valid CellValue digits (0-9) written by saveGame below, so this
-        // narrowing cast is safe.
-        loadGame(saved as unknown as SavedGameShape);
-        setLaunchState('ready');
-      } else {
-        setLaunchState('need-difficulty');
-      }
-    });
+    window.sudokuAPI
+      .loadGame()
+      .then((saved) => {
+        if (saved && isValidSavedGame(saved)) {
+          // electron-store persists plain number arrays; the values are always
+          // valid CellValue digits (0-9) written by saveGame below, so this
+          // narrowing cast is safe once the structural shape check above passes.
+          loadGame(saved as unknown as SavedGameShape);
+          setLaunchState('ready');
+        } else if (saved) {
+          console.warn('Discarding malformed saved game.');
+          window.sudokuAPI.clearGame();
+          setLaunchState('need-difficulty');
+        } else {
+          setLaunchState('need-difficulty');
+        }
+      })
+      .catch(() => setLaunchState('need-difficulty'));
   }, [loadGame]);
 
   useEffect(() => {
     if (launchState !== 'ready') return;
+    if (isWon) return;
     if (saveTimeout.current) clearTimeout(saveTimeout.current);
     saveTimeout.current = setTimeout(() => {
       window.sudokuAPI.saveGame({
@@ -63,13 +96,13 @@ export default function App() {
         grid,
         notes: notes.map((row) => row.map((cell) => [...cell])),
         difficulty,
-        elapsedSeconds,
+        elapsedSeconds: useGameStore.getState().elapsedSeconds,
       });
     }, 500);
     return () => {
       if (saveTimeout.current) clearTimeout(saveTimeout.current);
     };
-  }, [launchState, grid, notes, difficulty, elapsedSeconds, givens, solution]);
+  }, [launchState, isWon, grid, notes, difficulty, givens, solution]);
 
   useEffect(() => {
     if (isWon && launchState === 'ready') {
