@@ -23,6 +23,11 @@ export default function App() {
   const isWon = useGameStore((s) => s.isWon());
   const newGame = useGameStore((s) => s.newGame);
   const loadGame = useGameStore((s) => s.loadGame);
+  const selected = useGameStore((s) => s.selected);
+  const selectCell = useGameStore((s) => s.selectCell);
+  const enterDigit = useGameStore((s) => s.enterDigit);
+  const eraseSelected = useGameStore((s) => s.eraseSelected);
+  const toggleNotesMode = useGameStore((s) => s.toggleNotesMode);
   const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
 
@@ -72,8 +77,38 @@ export default function App() {
     }
   }, [isWon, launchState]);
 
+  useEffect(() => {
+    if (launchState !== 'ready') return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (!selected) return;
+      const [row, col] = selected;
+
+      if (event.key >= '1' && event.key <= '9') {
+        enterDigit(Number(event.key));
+        return;
+      }
+      if (event.key === 'Backspace' || event.key === 'Delete') {
+        eraseSelected();
+        return;
+      }
+      if (event.key === 'n' || event.key === 'N') {
+        toggleNotesMode();
+        return;
+      }
+      if (event.key === 'ArrowUp') selectCell(Math.max(0, row - 1), col);
+      if (event.key === 'ArrowDown') selectCell(Math.min(8, row + 1), col);
+      if (event.key === 'ArrowLeft') selectCell(row, Math.max(0, col - 1));
+      if (event.key === 'ArrowRight') selectCell(row, Math.min(8, col + 1));
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [launchState, selected, selectCell, enterDigit, eraseSelected, toggleNotesMode]);
+
   function handleNewGame(chosenDifficulty: Difficulty) {
     newGame(chosenDifficulty);
+    useGameStore.getState().selectCell(0, 0);
     setLaunchState('ready');
   }
 
