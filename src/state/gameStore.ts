@@ -44,6 +44,7 @@ export interface GameState {
   tick: () => void;
   togglePause: () => void;
   conflicts: () => Set<string>;
+  completedDigits: () => Set<number>;
   isWon: () => boolean;
 }
 
@@ -233,6 +234,22 @@ export const useGameStore = create<GameState>((set, get) => ({
   togglePause: () => set((state) => ({ paused: !state.paused })),
 
   conflicts: () => findConflicts(get().grid),
+
+  completedDigits: () => {
+    const { grid, solution } = get();
+    const counts = new Array(10).fill(0);
+    for (let r = 0; r < 9; r++) {
+      for (let c = 0; c < 9; c++) {
+        const value = grid[r][c];
+        if (value !== 0 && value === solution[r][c]) counts[value]++;
+      }
+    }
+    const complete = new Set<number>();
+    for (let digit = 1; digit <= 9; digit++) {
+      if (counts[digit] === 9) complete.add(digit);
+    }
+    return complete;
+  },
 
   isWon: () => isSolved(get().grid),
 }));

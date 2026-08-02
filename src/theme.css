@@ -10,6 +10,8 @@
   --border: #b8c0cc;
   --border-strong: #4a5568;
   --text: #1a1a2e;
+  --success: #2f9e44;
+  --success-bg: #e3f6e8;
 }
 
 :root[data-theme='dark'] {
@@ -24,6 +26,8 @@
   --border: #3a3d47;
   --border-strong: #7a8299;
   --text: #f0f0f5;
+  --success: #69db7c;
+  --success-bg: #1f3a26;
 }
 
 body {
@@ -117,4 +121,11 @@ body {
   font-size: 0.5em;
   font-weight: 700;
   line-height: 1;
+}
+
+.numpad__digit--complete {
+  color: var(--success);
+  background: var(--success-bg);
+  font-weight: 700;
+  cursor: default;
 }
