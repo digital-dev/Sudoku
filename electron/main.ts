@@ -1,5 +1,8 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, ipcMain } from 'electron';
 import path from 'node:path';
+import { createGameStore, type SavedGame, type Settings } from './store';
+
+const gameStore = createGameStore();
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -20,6 +23,12 @@ function createWindow() {
     mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
   }
 }
+
+ipcMain.handle('save-game', (_event, game: SavedGame) => gameStore.saveGame(game));
+ipcMain.handle('load-game', () => gameStore.loadGame());
+ipcMain.handle('clear-game', () => gameStore.clearGame());
+ipcMain.handle('save-settings', (_event, settings: Settings) => gameStore.saveSettings(settings));
+ipcMain.handle('load-settings', () => gameStore.loadSettings());
 
 app.whenReady().then(createWindow);
 
