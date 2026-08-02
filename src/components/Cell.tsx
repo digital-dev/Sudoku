@@ -12,6 +12,12 @@ export function Cell({ row, col }: CellProps) {
   const isSelected = useGameStore(
     (s) => s.selected?.[0] === row && s.selected?.[1] === col,
   );
+  const isSameValue = useGameStore((s) => {
+    if (value === 0 || !s.selected) return false;
+    const [selRow, selCol] = s.selected;
+    if (selRow === row && selCol === col) return false;
+    return s.grid[selRow][selCol] === value;
+  });
   const hasConflict = useGameStore((s) => s.conflicts().has(`${row},${col}`));
   const selectCell = useGameStore((s) => s.selectCell);
 
@@ -19,7 +25,10 @@ export function Cell({ row, col }: CellProps) {
     'cell',
     isGiven ? 'cell--given' : 'cell--user',
     isSelected ? 'cell--selected' : '',
+    isSameValue ? 'cell--same-value' : '',
     hasConflict ? 'cell--conflict' : '',
+    col % 3 === 2 && col !== 8 ? 'cell--box-border-right' : '',
+    row % 3 === 2 && row !== 8 ? 'cell--box-border-bottom' : '',
   ]
     .filter(Boolean)
     .join(' ');
