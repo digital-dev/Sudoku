@@ -27,18 +27,23 @@ export function isValidPlacement(grid: Grid, row: number, col: number, val: numb
 
 export function solve(grid: Grid): Grid | null {
   if (findConflicts(grid).size > 0) return null;
-  const empty = findEmpty(grid);
-  if (!empty) return grid.map((row) => [...row]) as Grid;
-  const [row, col] = empty;
-  for (let val = 1; val <= 9; val++) {
-    if (isValidPlacement(grid, row, col, val)) {
-      grid[row][col] = val as Grid[number][number];
-      const result = solve(grid);
-      if (result) return result;
-      grid[row][col] = 0;
+
+  function backtrack(): Grid | null {
+    const empty = findEmpty(grid);
+    if (!empty) return grid.map((row) => [...row]) as Grid;
+    const [row, col] = empty;
+    for (let val = 1; val <= 9; val++) {
+      if (isValidPlacement(grid, row, col, val)) {
+        grid[row][col] = val as Grid[number][number];
+        const result = backtrack();
+        if (result) return result;
+        grid[row][col] = 0;
+      }
     }
+    return null;
   }
-  return null;
+
+  return backtrack();
 }
 
 export function countSolutions(grid: Grid, cap = 2): number {

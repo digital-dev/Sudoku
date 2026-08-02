@@ -74,4 +74,11 @@ describe('countSolutions', () => {
     expect(count).toBeGreaterThanOrEqual(1);
     expect(count).toBeLessThanOrEqual(2);
   });
+
+  it('returns 0 for a grid with a pre-existing conflict', () => {
+    const grid = emptyGrid();
+    grid[0][0] = 5;
+    grid[0][1] = 5; // immediate row conflict, no legal fill
+    expect(countSolutions(grid)).toBe(0);
+  });
 });
