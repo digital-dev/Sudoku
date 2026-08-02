@@ -29,19 +29,41 @@ export function createGameStore(options?: { cwd?: string }) {
 
   return {
     saveGame(game: SavedGame): void {
-      store.set('currentGame', game);
+      try {
+        store.set('currentGame', game);
+      } catch (err) {
+        console.error('Failed to save game:', err);
+      }
     },
     loadGame(): SavedGame | null {
-      return store.get('currentGame');
+      try {
+        return store.get('currentGame');
+      } catch (err) {
+        console.error('Failed to load game:', err);
+        return null;
+      }
     },
     clearGame(): void {
-      store.set('currentGame', null);
+      try {
+        store.set('currentGame', null);
+      } catch (err) {
+        console.error('Failed to clear game:', err);
+      }
     },
     saveSettings(settings: Settings): void {
-      store.set('settings', settings);
+      try {
+        store.set('settings', settings);
+      } catch (err) {
+        console.error('Failed to save settings:', err);
+      }
     },
     loadSettings(): Settings {
-      return store.get('settings');
+      try {
+        return store.get('settings');
+      } catch (err) {
+        console.error('Failed to load settings:', err);
+        return { theme: 'light' };
+      }
     },
   };
 }
