@@ -48,25 +48,78 @@ export function solve(grid: Grid): Grid | null {
 
 export function countSolutions(grid: Grid, cap = 2): number {
   if (findConflicts(grid).size > 0) return 0;
-  let count = 0;
-  const work = grid.map((row) => [...row]) as Grid;
 
+  // Bitmask of digits already used in each row, column, and box.
+  const rows = new Array<number>(9).fill(0);
+  const cols = new Array<number>(9).fill(0);
+  const boxes = new Array<number>(9).fill(0);
+  const work: number[][] = grid.map((row) => [...row]);
+  for (let r = 0; r < 9; r++) {
+    for (let c = 0; c < 9; c++) {
+      const v = work[r][c];
+      if (v !== 0) {
+        const bit = 1 << v;
+        rows[r] |= bit;
+        cols[c] |= bit;
+        boxes[Math.floor(r / 3) * 3 + Math.floor(c / 3)] |= bit;
+      }
+    }
+  }
+
+  const popcount = (n: number) => {
+    let bits = 0;
+    while (n) {
+      n &= n - 1;
+      bits++;
+    }
+    return bits;
+  };
+
+  let count = 0;
+
+  // Always branch on the empty cell with the fewest candidates (MRV); this
+  // keeps the search tiny even for very sparse puzzles.
   function backtrack(): boolean {
-    const empty = findEmpty(work);
-    if (!empty) {
+    let bestRow = -1;
+    let bestCol = -1;
+    let bestMask = 0;
+    let bestCandidates = 10;
+    for (let r = 0; r < 9 && bestCandidates > 1; r++) {
+      for (let c = 0; c < 9; c++) {
+        if (work[r][c] !== 0) continue;
+        const used = rows[r] | cols[c] | boxes[Math.floor(r / 3) * 3 + Math.floor(c / 3)];
+        const mask = ~used & 0x3fe;
+        const n = popcount(mask);
+        if (n < bestCandidates) {
+          bestCandidates = n;
+          bestRow = r;
+          bestCol = c;
+          bestMask = mask;
+          if (n <= 1) break;
+        }
+      }
+    }
+
+    if (bestRow === -1) {
       count++;
       return count >= cap;
     }
-    const [row, col] = empty;
+    if (bestCandidates === 0) return false;
+
+    const box = Math.floor(bestRow / 3) * 3 + Math.floor(bestCol / 3);
     for (let val = 1; val <= 9; val++) {
-      if (isValidPlacement(work, row, col, val)) {
-        work[row][col] = val as Grid[number][number];
-        if (backtrack()) {
-          work[row][col] = 0;
-          return true;
-        }
-        work[row][col] = 0;
-      }
+      const bit = 1 << val;
+      if (!(bestMask & bit)) continue;
+      work[bestRow][bestCol] = val;
+      rows[bestRow] |= bit;
+      cols[bestCol] |= bit;
+      boxes[box] |= bit;
+      const done = backtrack();
+      work[bestRow][bestCol] = 0;
+      rows[bestRow] &= ~bit;
+      cols[bestCol] &= ~bit;
+      boxes[box] &= ~bit;
+      if (done) return true;
     }
     return false;
   }

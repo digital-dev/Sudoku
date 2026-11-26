@@ -4,7 +4,7 @@ interface DifficultyModalProps {
   onSelect: (difficulty: Difficulty) => void;
 }
 
-const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard', 'expert'];
+const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard', 'expert', 'extreme'];
 
 export function DifficultyModal({ onSelect }: DifficultyModalProps) {
   return (

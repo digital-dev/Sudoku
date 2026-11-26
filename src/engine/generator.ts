@@ -44,6 +44,7 @@ const CLUE_TARGETS: Record<Difficulty, number> = {
   medium: 33,
   hard: 27,
   expert: 23,
+  extreme: 21,
 };
 
 function buildPuzzle(difficulty: Difficulty): Puzzle {
@@ -128,11 +129,31 @@ export function findPuzzleViolations(puzzle: Puzzle): string[] {
 }
 
 const MAX_GENERATION_ATTEMPTS = 10;
+// Greedy digging often stalls a clue or two above the target on the sparsest
+// tiers (extreme lands on 21 clues in well under 1% of attempts), so keep
+// digging fresh boards until one reaches the target. Attempts are cheap
+// (a few ms each), so this is a generous ceiling rather than an expected cost.
+const MAX_CLUE_ATTEMPTS = 20000;
+
+export function countClues(grid: Grid): number {
+  return grid.flat().filter((v) => v !== 0).length;
+}
+
+function buildPuzzleAtTarget(difficulty: Difficulty): Puzzle {
+  const target = CLUE_TARGETS[difficulty];
+  for (let attempt = 0; attempt < MAX_CLUE_ATTEMPTS; attempt++) {
+    const puzzle = buildPuzzle(difficulty);
+    if (countClues(puzzle.givens) <= target) return puzzle;
+  }
+  throw new Error(
+    `Could not reach ${target} clues for a ${difficulty} puzzle in ${MAX_CLUE_ATTEMPTS} attempts.`,
+  );
+}
 
 export function generatePuzzle(difficulty: Difficulty): Puzzle {
   let lastViolations: string[] = [];
   for (let attempt = 0; attempt < MAX_GENERATION_ATTEMPTS; attempt++) {
-    const puzzle = buildPuzzle(difficulty);
+    const puzzle = buildPuzzleAtTarget(difficulty);
     const violations = findPuzzleViolations(puzzle);
     if (violations.length === 0) return puzzle;
     lastViolations = violations;

@@ -14,7 +14,7 @@ Puzzles are generated locally, so there is no server or network dependency, and 
 
 ## Features
 
-- Four difficulty levels: Easy, Medium, Hard, Expert (tuned by clue count)
+- Five difficulty levels: Easy (42 clues), Medium (33), Hard (27), Expert (23), Extreme (21), tuned by clue count
 - Pencil-mark notes mode
 - Unlimited undo / redo
 - Free, unlimited hints

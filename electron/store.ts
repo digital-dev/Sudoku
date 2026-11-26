@@ -5,7 +5,7 @@ export interface SavedGame {
   solution: number[][];
   grid: number[][];
   notes: number[][][];
-  difficulty: 'easy' | 'medium' | 'hard' | 'expert';
+  difficulty: 'easy' | 'medium' | 'hard' | 'expert' | 'extreme';
   elapsedSeconds: number;
 }
 

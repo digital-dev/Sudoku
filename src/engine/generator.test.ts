@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateSolution, generatePuzzle, findPuzzleViolations } from './generator';
+import { generateSolution, generatePuzzle, findPuzzleViolations, countClues } from './generator';
 import { countSolutions, solve } from './solver';
 import { findConflicts, isComplete } from './validate';
 import type { Difficulty, Grid, Puzzle } from './types';
@@ -114,7 +114,7 @@ describe('findPuzzleViolations', () => {
 });
 
 describe('generatePuzzle', () => {
-  const difficulties: Difficulty[] = ['easy', 'medium', 'hard', 'expert'];
+  const difficulties: Difficulty[] = ['easy', 'medium', 'hard', 'expert', 'extreme'];
 
   it.each(difficulties)(
     'produces a %s puzzle with a unique solution',
@@ -136,5 +136,34 @@ describe('generatePuzzle', () => {
     const easy = generatePuzzle('easy');
     const expert = generatePuzzle('expert');
     expect(countClues(easy.givens)).toBeGreaterThan(countClues(expert.givens));
+  });
+});
+
+describe('extreme difficulty', () => {
+  const EXTREME_CLUES = 21;
+  const SAMPLES = 10;
+
+  it(
+    `produces valid, uniquely solvable boards with at most ${EXTREME_CLUES} clues`,
+    { timeout: 120000 },
+    () => {
+      for (let i = 0; i < SAMPLES; i++) {
+        const puzzle = generatePuzzle('extreme');
+        expect(puzzle.difficulty).toBe('extreme');
+        expect(countClues(puzzle.givens)).toBeLessThanOrEqual(EXTREME_CLUES);
+        expect(findPuzzleViolations(puzzle)).toEqual([]);
+        expect(isComplete(puzzle.solution)).toBe(true);
+        expect(findConflicts(puzzle.solution).size).toBe(0);
+        expect(countSolutions(puzzle.givens, 2)).toBe(1);
+        expect(solve(puzzle.givens.map((row) => [...row]) as Grid)).toEqual(puzzle.solution);
+      }
+    },
+  );
+
+  it('is strictly sparser than every other difficulty', { timeout: 120000 }, () => {
+    const extreme = countClues(generatePuzzle('extreme').givens);
+    for (const d of ['easy', 'medium', 'hard', 'expert'] as Difficulty[]) {
+      expect(extreme).toBeLessThan(countClues(generatePuzzle(d).givens));
+    }
   });
 });
