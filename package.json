@@ -17,7 +17,7 @@
   },
   "keywords": [],
   "author": "Your Name",
-  "license": "ISC",
+  "license": "AGPL-3.0-only",
   "dependencies": {
     "electron-store": "^11.0.2",
     "react": "^19.2.8",

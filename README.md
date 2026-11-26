@@ -1,7 +1,7 @@
 # Sudoku
 
-[![License: ISC](https://img.shields.io/github/license/digital-dev/sudoku-electron)](LICENSE)
-[![Last commit](https://img.shields.io/github/last-commit/digital-dev/sudoku-electron)](https://github.com/digital-dev/sudoku-electron/commits/master)
+[![License: AGPL-3.0](https://img.shields.io/github/license/digital-dev/Sudoku)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/digital-dev/Sudoku)](https://github.com/digital-dev/Sudoku/commits/master)
 [![Electron](https://img.shields.io/badge/Electron-43-47848F?logo=electron&logoColor=white)](https://www.electronjs.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -41,8 +41,8 @@ Puzzles are generated locally, so there is no server or network dependency, and 
 Requires [Node.js](https://nodejs.org/) 20 or newer.
 
 ```sh
-git clone https://github.com/digital-dev/sudoku-electron.git
-cd sudoku-electron
+git clone https://github.com/digital-dev/Sudoku.git
+cd Sudoku
 npm install
 npm run dev
 ```
@@ -84,4 +84,4 @@ docs/       design spec and implementation plan
 
 ## License
 
-[ISC](LICENSE)
+[AGPL-3.0](LICENSE)
