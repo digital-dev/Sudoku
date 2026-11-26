@@ -1,7 +1,7 @@
 # Sudoku
 
 [![License: AGPL-3.0](https://img.shields.io/github/license/digital-dev/Sudoku)](LICENSE)
-[![Last commit](https://img.shields.io/github/last-commit/digital-dev/Sudoku)](https://github.com/digital-dev/Sudoku/commits/master)
+[![Last commit](https://img.shields.io/github/last-commit/digital-dev/Sudoku)](https://github.com/digital-dev/Sudoku/commits/main)
 [![Electron](https://img.shields.io/badge/Electron-43-47848F?logo=electron&logoColor=white)](https://www.electronjs.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
